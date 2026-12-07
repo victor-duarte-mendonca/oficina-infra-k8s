@@ -44,3 +44,21 @@ resource "aws_sqs_queue" "main" {
 
   tags = { Name = "${local.name_prefix}-${each.value}" }
 }
+
+# Mensagem na DLQ = comando ou resposta da Saga que falhou 5 vezes (spec 13 §5). Alarme no CloudWatch porque a conta
+# Academy nao permite a role da integracao AWS do New Relic.
+resource "aws_cloudwatch_metric_alarm" "dlq" {
+  for_each = local.queues
+
+  alarm_name          = "${local.name_prefix}-${each.value}-dlq"
+  alarm_description   = "Ha mensagens na DLQ de ${each.value}"
+  namespace           = "AWS/SQS"
+  metric_name         = "ApproximateNumberOfMessagesVisible"
+  dimensions          = { QueueName = aws_sqs_queue.dlq[each.key].name }
+  statistic           = "Maximum"
+  period              = 60
+  evaluation_periods  = 1
+  threshold           = 0
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+}
