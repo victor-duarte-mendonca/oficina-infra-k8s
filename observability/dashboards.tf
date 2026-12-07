@@ -17,3 +17,7 @@ resource "newrelic_one_dashboard_json" "negocio" {
 resource "newrelic_one_dashboard_json" "operacao" {
   json = templatefile("${path.module}/dashboards/operacao.json.tftpl", local.dashboard_vars)
 }
+
+resource "newrelic_one_dashboard_json" "saga" {
+  json = templatefile("${path.module}/dashboards/saga.json.tftpl", local.dashboard_vars)
+}
