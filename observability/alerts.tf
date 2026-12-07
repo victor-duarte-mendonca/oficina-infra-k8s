@@ -1,4 +1,4 @@
-# Seis políticas de alerta (spec 05 §8), cada uma com as suas condições NRQL. O New Relic só tem
+# Políticas de alerta (spec 05 §8 da Fase 3 e spec 13 §5 da Fase 4), cada uma com as suas condições NRQL. O New Relic só tem
 # prioridade critical/warning por condição; a severidade da spec (crítica/alta/média) vai no nome da
 # política, e todas abrem incidente (bloco critical) para chegar por e-mail.
 #
@@ -79,6 +79,36 @@ locals {
           window      = 60
           duration    = 600
           occurrences = "ALL"
+        }
+      }
+    }
+
+    saga = {
+      name = "[CRÍTICA] Saga e pagamentos"
+      conditions = {
+        compensacao_pendente = {
+          name        = "Compensação pendente (dinheiro retido)"
+          query       = "SELECT sum(oficina_saga_compensation_pending_total) FROM Metric WHERE cluster_name = '${local.cluster}'"
+          threshold   = 0
+          window      = 60
+          duration    = 300
+          occurrences = "AT_LEAST_ONCE"
+        }
+        falha_pagamento = {
+          name        = "Falha ao criar ou estornar pagamento"
+          query       = "SELECT sum(billing_events_total) FROM Metric WHERE cluster_name = '${local.cluster}' AND type IN ('PaymentRequestFailed', 'PaymentRefundFailed')"
+          threshold   = 0
+          window      = 60
+          duration    = 300
+          occurrences = "AT_LEAST_ONCE"
+        }
+        webhook_invalido = {
+          name        = "Webhook com assinatura inválida"
+          query       = "SELECT sum(billing_webhook_invalid_signature_total) FROM Metric WHERE cluster_name = '${local.cluster}'"
+          threshold   = 5
+          window      = 300
+          duration    = 300
+          occurrences = "AT_LEAST_ONCE"
         }
       }
     }

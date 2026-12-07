@@ -62,7 +62,7 @@ locals {
       resources = local.nri_resources.small
     }
 
-    # Coleta /q/metrics da aplicação (anotação newrelic.io/scrape no Deployment). Só em prod.
+    # Coleta /q/metrics da aplicação (anotação newrelic.io/scrape no Deployment).
     "newrelic-prometheus-agent" = {
       enabled = local.config.prometheus_agent
       resources = {
